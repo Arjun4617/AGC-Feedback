@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>Customer Feedback — AGC</title>
+  <style>
+    :root {
+      --bg:          #0f0f11;
+      --surface:     #1a1a1e;
+      --surface-2:   #222228;
+      --surface-3:   #2c2c34;
+      --ink-1:       #f0f0f5;
+      --ink-2:       #8e8ea0;
+      --ink-3:       #48485a;
+      --sep:         rgba(255,255,255,.07);
+      --accent:      #e8b84b;
+      --accent-dim:  rgba(232,184,75,.10);
+      --accent-mid:  rgba(232,184,75,.22);
+      --yes:         #30d158;
+      --yes-bg:      rgba(48,209,88,.13);
+      --no:          #ff453a;
+      --no-bg:       rgba(255,69,58,.13);
+      --r-sm:  10px;
+      --r-md:  14px;
+      --r-lg:  18px;
+      --r-xl:  24px;
+      --shadow: 0 2px 20px rgba(0,0,0,.45), 0 0 0 .5px rgba(255,255,255,.06);
+      --font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', sans-serif;
+      --ease: cubic-bezier(.4,0,.2,1);
+      --spring: cubic-bezier(.34,1.56,.64,1);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink-1);
+      min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
+    }
+    .page { width: 100%; max-width: 430px; margin: 0 auto; padding-bottom: 72px; }
+    @media (min-width: 500px) {
+      body { padding: 40px 20px 60px; display: flex; justify-content: center; align-items: flex-start; }
+      .page { border-radius: var(--r-xl); overflow: hidden; box-shadow: 0 32px 100px rgba(0,0,0,.7); }
+    }
+
+    .hero { background: #080809; padding: 32px 24px 28px; position: relative; overflow: hidden; }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      background-size: 180px; pointer-events: none;
+    }
+    .hero::after {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent 0%, var(--accent) 40%, #f5d78e 60%, transparent 100%);
+    }
+    .hero-glow {
+      position: absolute; top: -80px; right: -80px; width: 260px; height: 260px;
+      background: radial-gradient(circle, rgba(232,184,75,.10) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-brand { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; position: relative; }
+    .logo-plate {
+      background: transparent; border-radius: 10px; padding: 8px 12px;
+      display: flex; align-items: center;
+    }
+    .logo-plate svg { display: block; height: 22px; width: auto; }
+    .hero-tag-pill {
+      background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.09);
+      border-radius: 100px; padding: 5px 13px;
+      font-size: 11px; font-weight: 500; color: var(--ink-2); letter-spacing: .3px;
+    }
+    .hero h1 { font-size: clamp(28px, 8.5vw, 36px); font-weight: 200; letter-spacing: -1.4px; color: #fff; line-height: 1.08; position: relative; }
+    .hero h1 strong {
+      font-weight: 800; display: block;
+      background: linear-gradient(135deg, var(--accent) 0%, #f5d78e 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero h1 span { color: rgba(255,255,255,.18); font-weight: 200; display: block; font-size: 76%; letter-spacing: -1px; }
+    .hero-sub { font-size: 13px; color: rgba(255,255,255,.28); margin-top: 10px; line-height: 1.65; position: relative; letter-spacing: .1px; }
+    .hero-sub em { color: var(--accent); font-style: normal; font-weight: 600; }
+
+    .group { margin: 22px 16px 0; }
+    .group-label {
+      font-size: 11px; font-weight: 600; letter-spacing: .5px; color: var(--ink-2); text-transform: uppercase;
+      padding: 0 4px; margin-bottom: 8px; display: flex; align-items: center; gap: 7px;
+    }
+    .group-label::before { content: ''; display: inline-block; width: 3px; height: 11px; background: var(--accent); border-radius: 2px; }
+    .group-card { background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow); border: 1px solid rgba(255,255,255,.06); }
+    .field-row { display: flex; align-items: center; padding: 0 16px; min-height: 52px; position: relative; }
+    .field-row + .field-row::before { content: ''; position: absolute; top: 0; left: 16px; right: 0; height: .5px; background: var(--sep); }
+    .field-row label { font-size: 15px; font-weight: 400; color: var(--ink-1); min-width: 110px; flex-shrink: 0; pointer-events: none; user-select: none; }
+    .field-row input, .field-row select {
+      flex: 1; border: none; outline: none; font-family: var(--font);
+      font-size: 15px; color: var(--ink-1); background: transparent;
+      text-align: right; padding: 14px 0; min-width: 0; caret-color: var(--accent);
+    }
+    .field-row input::placeholder { color: var(--ink-3); }
+    .field-row select { appearance: none; -webkit-appearance: none; direction: rtl; }
+    .field-row select option { direction: ltr; background: var(--surface); color: var(--ink-1); }
+    .field-row select:invalid { color: var(--ink-3); }
+
+    .stars { flex: 1; display: flex; justify-content: flex-end; gap: 5px; }
+    .star { font-size: 23px; line-height: 1; color: var(--ink-3); cursor: pointer; transition: color .12s, transform .1s; -webkit-tap-highlight-color: transparent; }
+    .star.on { color: var(--accent); }
+    .star:active { transform: scale(.85); }
+
+    .check-item { background: var(--surface); border-radius: var(--r-lg); border: 1px solid rgba(255,255,255,.06); box-shadow: var(--shadow); margin: 10px 16px 0; }
+    .check-item-head { display: flex; align-items: center; justify-content: space-between; padding: 15px 16px; gap: 12px; }
+    .check-item-label { font-size: 15px; font-weight: 400; color: var(--ink-1); line-height: 1.35; flex: 1; }
+    .toggle-pair { display: flex; gap: 6px; flex-shrink: 0; }
+    .tog-btn {
+      padding: 7px 16px; border-radius: 100px; border: 1.5px solid rgba(255,255,255,.1); background: transparent;
+      font-family: var(--font); font-size: 13px; font-weight: 600; letter-spacing: .3px; color: var(--ink-2);
+      cursor: pointer; transition: all .18s var(--ease); -webkit-tap-highlight-color: transparent;
+    }
+    .tog-btn.yes.active { background: var(--yes-bg); border-color: var(--yes); color: var(--yes); }
+    .tog-btn.no.active  { background: var(--no-bg);  border-color: var(--no);  color: var(--no); }
+
+    .suggest-box { background: var(--surface); border-radius: var(--r-lg); border: 1px solid rgba(255,255,255,.06); box-shadow: var(--shadow); margin: 10px 16px 0; overflow: hidden; }
+    .suggest-box-head { display: flex; align-items: center; gap: 10px; padding: 15px 16px 0; }
+    .suggest-icon { width: 26px; height: 26px; background: rgba(232,184,75,.1); border-radius: 7px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .suggest-box-label { font-size: 15px; font-weight: 400; color: var(--ink-1); }
+    .suggest-box textarea {
+      display: block; width: 100%; background: transparent; border: none; outline: none;
+      font-family: var(--font); font-size: 14px; color: var(--ink-1);
+      padding: 12px 16px 16px; resize: none; min-height: 84px; caret-color: var(--accent);
+    }
+    .suggest-box textarea::placeholder { color: var(--ink-3); }
+
+    .submit-wrap { margin: 28px 16px 0; }
+    .submit-btn {
+      width: 100%; background: linear-gradient(135deg, var(--accent) 0%, #f0c060 100%);
+      border: none; border-radius: var(--r-lg); padding: 17px 24px;
+      font-family: var(--font); font-size: 16px; font-weight: 700; color: #080809; letter-spacing: .3px;
+      cursor: pointer; box-shadow: 0 6px 24px rgba(232,184,75,.35);
+      transition: opacity .18s, transform .18s var(--spring); -webkit-tap-highlight-color: transparent;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .submit-btn:active { transform: scale(.98); opacity: .9; }
+    .submit-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+    .btn-spinner { width: 16px; height: 16px; border: 2.5px solid rgba(8,8,9,.25); border-top-color: #080809; border-radius: 50%; animation: spin .7s linear infinite; flex-shrink: 0; }
+    .error-msg {
+      margin: 10px 16px 0; padding: 12px 16px; background: rgba(255,69,58,.1); border: 1px solid rgba(255,69,58,.25);
+      border-radius: var(--r-md); font-size: 13px; color: var(--no); line-height: 1.5; display: none;
+    }
+    .error-msg.show { display: block; }
+
+    .success-screen { display: none; min-height: 100dvh; flex-direction: column; align-items: center; justify-content: center; padding: 40px 32px; text-align: center; background: var(--bg); animation: fadeIn .4s var(--ease); }
+    .success-screen.show { display: flex; }
+    .success-ring {
+      width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #f5d78e);
+      display: flex; align-items: center; justify-content: center; margin-bottom: 24px;
+      box-shadow: 0 8px 32px rgba(232,184,75,.4); animation: popIn .5s var(--spring);
+    }
+    .success-title { font-size: 26px; font-weight: 700; color: var(--ink-1); letter-spacing: -1px; margin-bottom: 10px; }
+    .success-sub { font-size: 14px; color: var(--ink-2); line-height: 1.6; margin-bottom: 32px; max-width: 280px; }
+    .success-sub em { color: var(--accent); font-style: normal; font-weight: 600; }
+    .another-btn {
+      padding: 15px 40px; background: var(--surface); border: 1px solid rgba(255,255,255,.1); border-radius: var(--r-lg);
+      font-family: var(--font); font-size: 15px; font-weight: 600; color: var(--ink-1); cursor: pointer;
+      transition: background .18s; -webkit-tap-highlight-color: transparent;
+    }
+    .another-btn:active { background: var(--surface-2); }
+
+    .loading-overlay { display: none; position: fixed; inset: 0; background: rgba(15,15,17,.88); backdrop-filter: blur(6px); z-index: 999; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+    .loading-overlay.show { display: flex; }
+    .loading-ring { width: 44px; height: 44px; border: 3px solid rgba(232,184,75,.2); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+    .loading-text { font-size: 14px; color: var(--ink-2); letter-spacing: .3px; }
+
+    .footer-credit { text-align: center; padding: 28px 16px 6px; font-size: 9px; color: var(--ink-3); letter-spacing: .8px; opacity: .45; text-transform: lowercase; }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes popIn { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  </style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-ring"></div>
+  <div class="loading-text">Submitting your feedback…</div>
+</div>
+
+<div class="success-screen" id="successScreen">
+  <div class="success-ring">
+    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#080809" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"/>
+    </svg>
+  </div>
+  <div class="success-title">Thank you!</div>
+  <div class="success-sub">
+    Your feedback has been recorded.<br>
+    <em>It genuinely helps us improve</em> every visit.
+  </div>
+  <button class="another-btn" onclick="resetForm()">Submit another response</button>
+</div>
+
+<div class="page" id="formPage">
+
+  <div class="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-brand">
+      <div class="logo-plate">
+        <svg width="147" height="52" viewBox="0 0 147 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M41.37 22.64C41.22 22.31 41.02 22.01 40.79 21.74L26.67 2.85C26.01 1.96 25.16 1.26 24.11 0.760002C23.06 0.260002 21.96 0 20.8 0C19.56 0 18.4 0.28 17.31 0.84C16.23 1.4 15.35 2.13 14.7 3.02L0.580002 22.03C0.190002 22.46 0 23.02 0 23.71C0 24.49 0.269998 25.14 0.809998 25.69C1.35 26.23 2.01 26.5 2.79 26.5C3.64 26.5 4.36 26.15 4.94 25.45L9.79 19.01C9.79 19.01 9.8 19.01 9.81 19.01H31.77C31.77 19.01 31.81 19.01 31.83 19.01L36.61 25.4C37.15 26.14 37.89 26.5 38.82 26.5C39.6 26.5 40.25 26.23 40.8 25.69C41.34 25.15 41.61 24.49 41.61 23.71C41.61 23.32 41.53 22.97 41.38 22.63M13.93 13.51L18.59 7.32C18.82 7.01 19.14 6.67 19.55 6.3C19.96 5.93 20.37 5.75 20.8 5.75C21.23 5.75 21.64 5.93 22.05 6.3C22.46 6.67 22.8 7.01 23.07 7.32L27.71 13.51H13.93Z" fill="#C9202D"/>
+          <path d="M61.9604 13.8299C61.9604 13.0599 62.2304 12.3999 62.7704 11.8499C63.3104 11.3099 63.9704 11.0399 64.7504 11.0399H87.0103C87.9803 11.0399 88.8904 11.2199 89.7404 11.5899C90.5904 11.9599 91.3403 12.4599 91.9803 13.0999C92.6203 13.7399 93.1104 14.4899 93.4604 15.3699C93.8104 16.2399 93.9803 17.1599 93.9803 18.1299V19.4099C93.9803 20.3799 93.8104 21.2999 93.4604 22.1699C93.1104 23.0399 92.6203 23.7999 91.9803 24.4399C91.3403 25.0799 90.5904 25.5799 89.7404 25.9499C88.8904 26.3199 87.9803 26.4999 87.0103 26.4999H56.7304C55.1404 26.4999 53.7304 26.1099 52.4904 25.3399C51.2504 24.5599 50.2004 23.5699 49.3204 22.3499C48.4504 21.1299 47.7804 19.7599 47.3104 18.2499C46.8404 16.7399 46.6104 15.2699 46.6104 13.8299C46.6104 12.3899 46.8504 10.8799 47.3404 9.37992C47.8304 7.88992 48.5303 6.52992 49.4604 5.30992C50.3904 4.08992 51.5104 3.08991 52.8304 2.31991C54.1504 1.54991 55.6404 1.15991 57.3104 1.15991H91.1904C91.9604 1.15991 92.6203 1.42991 93.1703 1.96991C93.7104 2.50991 93.9803 3.16992 93.9803 3.94992C93.9803 4.72992 93.7104 5.37991 93.1703 5.92991C92.6303 6.46991 91.9704 6.73991 91.1904 6.73991H58.5804C57.2204 6.73991 56.1304 6.97991 55.3004 7.46991C54.4704 7.94991 53.8104 8.54991 53.3204 9.23991C52.8304 9.93991 52.5104 10.6999 52.3304 11.5299C52.1604 12.3599 52.0704 13.1299 52.0704 13.8299C52.0704 14.5299 52.1604 15.2899 52.3304 16.1299C52.5004 16.9599 52.8304 17.7299 53.3204 18.4299C53.8004 19.1299 54.4604 19.7199 55.3004 20.1999C56.1304 20.6799 57.2304 20.9299 58.5804 20.9299H86.7704C87.2304 20.9299 87.6504 20.7199 88.0204 20.2899C88.3904 19.8599 88.5704 19.3599 88.5704 18.7799C88.5704 18.1999 88.4004 17.6899 88.0804 17.2699C87.7504 16.8399 87.3104 16.6299 86.7704 16.6299H64.7404C63.9604 16.6299 63.3103 16.3599 62.7603 15.8199C62.2203 15.2799 61.9503 14.6199 61.9503 13.8399" fill="#C9202D"/>
+          <path d="M98.9805 13.8199C98.9805 12.3499 99.2205 10.8699 99.7105 9.36991C100.19 7.87991 100.9 6.51991 101.83 5.29991C102.76 4.07991 103.88 3.0799 105.2 2.3099C106.52 1.5399 108.01 1.1499 109.68 1.1499H143.57C144.34 1.1499 145 1.4199 145.55 1.9599C146.09 2.4999 146.36 3.15991 146.36 3.93991C146.36 4.71991 146.09 5.3699 145.55 5.9199C145.01 6.4599 144.35 6.7299 143.57 6.7299H110.91C109.55 6.7299 108.46 6.9699 107.62 7.4599C106.79 7.9399 106.13 8.5399 105.64 9.2299C105.15 9.9299 104.83 10.6899 104.65 11.5199C104.48 12.3499 104.39 13.1199 104.39 13.8199C104.39 14.5199 104.48 15.2799 104.65 16.1199C104.83 16.9499 105.15 17.7199 105.64 18.4199C106.13 19.1199 106.78 19.7099 107.62 20.1899C108.45 20.6699 109.55 20.9199 110.91 20.9199H143.57C144.34 20.9199 145 21.1899 145.55 21.7299C146.09 22.2699 146.36 22.9299 146.36 23.7099C146.36 24.4899 146.09 25.1399 145.55 25.6899C145.01 26.2299 144.35 26.4999 143.57 26.4999H109.1C107.51 26.4999 106.1 26.1099 104.86 25.3399C103.62 24.5599 102.56 23.5699 101.69 22.3499C100.82 21.1299 100.15 19.7599 99.6905 18.2499C99.2205 16.7399 98.9905 15.2699 98.9905 13.8299" fill="#C9202D"/>
+          <path d="M5.86523 41.9736C5.89388 42.0452 5.9082 42.1204 5.9082 42.1992C5.9082 42.2708 5.8724 42.346 5.80078 42.4248C5.73633 42.5036 5.62533 42.543 5.46777 42.543C5.31738 42.543 5.20638 42.4606 5.13477 42.2959L4.56543 40.9316H1.56836L1.00977 42.2959C0.938151 42.4606 0.823568 42.543 0.666016 42.543C0.515625 42.543 0.404622 42.5036 0.333008 42.4248C0.268555 42.346 0.236328 42.2708 0.236328 42.1992C0.236328 42.1204 0.250651 42.0452 0.279297 41.9736L2.51367 36.6777C2.61393 36.4342 2.78581 36.3125 3.0293 36.3125H3.11523C3.35156 36.3125 3.52344 36.4342 3.63086 36.6777L5.86523 41.9736ZM4.26465 40.2012L3.07227 37.333L1.87988 40.2012H4.26465ZM10.0169 41.834C10.5683 41.834 11.0839 41.7051 11.5637 41.4473V39.8574H10.1028C10.0026 39.8574 9.91661 39.8216 9.845 39.75C9.78055 39.6784 9.74832 39.5924 9.74832 39.4922C9.74832 39.3919 9.78413 39.306 9.85574 39.2344C9.92736 39.1628 10.0097 39.127 10.1028 39.127H11.843C11.9576 39.127 12.0543 39.1699 12.1331 39.2559C12.219 39.3346 12.262 39.4349 12.262 39.5566V41.5439C12.262 41.6729 12.2298 41.7874 12.1653 41.8877C12.108 41.9808 12.0292 42.0488 11.929 42.0918C11.2701 42.4212 10.6005 42.5859 9.9202 42.5859C8.99637 42.5859 8.25158 42.2923 7.68582 41.7051C7.12006 41.1178 6.83361 40.3623 6.82645 39.4385C6.82645 38.5075 7.12365 37.7376 7.71805 37.1289C8.2838 36.556 9.00711 36.2695 9.88797 36.2695C10.3893 36.2695 10.8118 36.3304 11.1555 36.4521C11.4993 36.5739 11.8072 36.7243 12.0794 36.9033C12.194 36.9678 12.2512 37.0609 12.2512 37.1826C12.2512 37.3044 12.219 37.401 12.1546 37.4727C12.0973 37.5443 12.0221 37.5801 11.929 37.5801C11.8359 37.5801 11.7607 37.5658 11.7034 37.5371C11.1376 37.2077 10.5611 37.043 9.97391 37.043C9.29357 37.043 8.73497 37.2507 8.29812 37.666C7.84695 38.1029 7.62495 38.6937 7.63211 39.4385C7.63211 40.1331 7.83979 40.7025 8.25516 41.1465C8.692 41.6048 9.27924 41.834 10.0169 41.834ZM18.358 41.4043C18.4009 41.3828 18.4654 41.3721 18.5513 41.3721C18.6373 41.3721 18.7125 41.4079 18.7769 41.4795C18.8414 41.5439 18.8736 41.6191 18.8736 41.7051C18.8736 41.8626 18.8056 41.9772 18.6695 42.0488C18.3974 42.2064 18.1037 42.3353 17.7886 42.4355C17.4807 42.5358 17.1047 42.5859 16.6607 42.5859C16.2239 42.5859 15.8157 42.5143 15.4361 42.3711C15.0637 42.2279 14.7414 42.0202 14.4693 41.748C13.8821 41.1751 13.5884 40.4017 13.5884 39.4277C13.5884 38.4609 13.8821 37.6875 14.4693 37.1074C15.0351 36.5488 15.7691 36.2695 16.6714 36.2695C17.1083 36.2695 17.4807 36.3232 17.7886 36.4307C18.1037 36.5381 18.3436 36.6383 18.5084 36.7314C18.6731 36.8174 18.7733 36.889 18.8091 36.9463C18.8521 36.9964 18.8736 37.0645 18.8736 37.1504C18.8736 37.2363 18.8414 37.3151 18.7769 37.3867C18.7125 37.4512 18.6373 37.4834 18.5513 37.4834C18.4726 37.4834 18.4081 37.4727 18.358 37.4512C18.1216 37.3223 17.8782 37.222 17.6275 37.1504C17.384 37.0716 17.0796 37.0322 16.7144 37.0322C16.3492 37.0322 16.0162 37.0967 15.7154 37.2256C15.4218 37.3473 15.1747 37.5156 14.9742 37.7305C14.5803 38.1602 14.3869 38.7259 14.3941 39.4277C14.3941 40.1296 14.5875 40.6953 14.9742 41.125C15.4039 41.5905 15.9947 41.8232 16.7466 41.8232C17.0904 41.8232 17.384 41.7874 17.6275 41.7158C17.8782 41.637 18.1216 41.5332 18.358 41.4043ZM27.4132 41.4043C27.4562 41.3828 27.5206 41.3721 27.6066 41.3721C27.6925 41.3721 27.7677 41.4079 27.8321 41.4795C27.8966 41.5439 27.9288 41.6191 27.9288 41.7051C27.9288 41.8626 27.8608 41.9772 27.7247 42.0488C27.4526 42.2064 27.159 42.3353 26.8439 42.4355C26.5359 42.5358 26.1599 42.5859 25.7159 42.5859C25.2791 42.5859 24.8709 42.5143 24.4913 42.3711C24.1189 42.2279 23.7967 42.0202 23.5245 41.748C22.9373 41.1751 22.6437 40.4017 22.6437 39.4277C22.6437 38.4609 22.9373 37.6875 23.5245 37.1074C24.0903 36.5488 24.8243 36.2695 25.7267 36.2695C26.1635 36.2695 26.5359 36.3232 26.8439 36.4307C27.159 36.5381 27.3989 36.6383 27.5636 36.7314C27.7283 36.8174 27.8286 36.889 27.8644 36.9463C27.9073 36.9964 27.9288 37.0645 27.9288 37.1504C27.9288 37.2363 27.8966 37.3151 27.8321 37.3867C27.7677 37.4512 27.6925 37.4834 27.6066 37.4834C27.5278 37.4834 27.4633 37.4727 27.4132 37.4512C27.1769 37.3223 26.9334 37.222 26.6827 37.1504C26.4392 37.0716 26.1349 37.0322 25.7696 37.0322C25.4044 37.0322 25.0714 37.0967 24.7706 37.2256C24.477 37.3473 24.2299 37.5156 24.0294 37.7305C23.6355 38.1602 23.4422 38.7259 23.4493 39.4277C23.4493 40.1296 23.6427 40.6953 24.0294 41.125C24.4591 41.5905 25.0499 41.8232 25.8019 41.8232C26.1456 41.8232 26.4392 41.7874 26.6827 41.7158C26.9334 41.637 27.1769 41.5332 27.4132 41.4043ZM34.3686 41.9736C34.3972 42.0452 34.4115 42.1204 34.4115 42.1992C34.4115 42.2708 34.3757 42.346 34.3041 42.4248C34.2396 42.5036 34.1286 42.543 33.9711 42.543C33.8207 42.543 33.7097 42.4606 33.6381 42.2959L33.0688 40.9316H30.0717L29.5131 42.2959C29.4415 42.4606 29.3269 42.543 29.1693 42.543C29.0189 42.543 28.9079 42.5036 28.8363 42.4248C28.7719 42.346 28.7396 42.2708 28.7396 42.1992C28.7396 42.1204 28.754 42.0452 28.7826 41.9736L31.017 36.6777C31.1173 36.4342 31.2891 36.3125 31.5326 36.3125H31.6186C31.8549 36.3125 32.0268 36.4342 32.1342 36.6777L34.3686 41.9736ZM32.768 40.2012L31.5756 37.333L30.3832 40.2012H32.768ZM40.486 42.1455C40.486 42.2529 40.4466 42.346 40.3679 42.4248C40.2962 42.5036 40.1996 42.543 40.0778 42.543C39.9632 42.543 39.8665 42.5072 39.7878 42.4355C39.7162 42.3639 39.6804 42.2673 39.6804 42.1455V41.877C39.6804 41.4043 39.6266 41.057 39.5192 40.835C39.419 40.613 39.2757 40.4375 39.0895 40.3086C38.9105 40.1725 38.6527 40.1045 38.3161 40.1045H36.5007V42.1455C36.5007 42.2529 36.4613 42.346 36.3825 42.4248C36.3037 42.5036 36.207 42.543 36.0925 42.543C35.985 42.543 35.8919 42.5036 35.8132 42.4248C35.7344 42.346 35.695 42.2529 35.695 42.1455V36.7637C35.695 36.6562 35.7344 36.5632 35.8132 36.4844C35.8919 36.3984 35.985 36.3555 36.0925 36.3555H38.1442C38.9463 36.3555 39.555 36.5273 39.9704 36.8711C40.3571 37.1934 40.5469 37.6159 40.5397 38.1387C40.5397 38.4753 40.443 38.7939 40.2497 39.0947C40.0635 39.3883 39.7735 39.5996 39.3796 39.7285C39.8021 39.8359 40.11 40.1439 40.3034 40.6523C40.4323 40.9818 40.4932 41.347 40.486 41.748V42.1455ZM38.0905 39.3418C38.5846 39.3418 38.9821 39.2487 39.2829 39.0625C39.5837 38.8691 39.7341 38.5827 39.7341 38.2031C39.7341 37.8522 39.6159 37.5872 39.3796 37.4082C39.1003 37.2077 38.6563 37.1074 38.0475 37.1074H36.5007V39.3418H38.0905ZM49.6702 42.1455C49.6702 42.2529 49.6308 42.346 49.552 42.4248C49.4804 42.5036 49.3837 42.543 49.262 42.543C49.1474 42.543 49.0507 42.5072 48.9719 42.4355C48.9003 42.3639 48.8645 42.2673 48.8645 42.1455V41.877C48.8645 41.4043 48.8108 41.057 48.7034 40.835C48.6031 40.613 48.4599 40.4375 48.2737 40.3086C48.0946 40.1725 47.8368 40.1045 47.5002 40.1045H45.6848V42.1455C45.6848 42.2529 45.6454 42.346 45.5666 42.4248C45.4879 42.5036 45.3912 42.543 45.2766 42.543C45.1692 42.543 45.0761 42.5036 44.9973 42.4248C44.9185 42.346 44.8791 42.2529 44.8791 42.1455V36.7637C44.8791 36.6562 44.9185 36.5632 44.9973 36.4844C45.0761 36.3984 45.1692 36.3555 45.2766 36.3555H47.3284C48.1304 36.3555 48.7392 36.5273 49.1545 36.8711C49.5412 37.1934 49.731 37.6159 49.7239 38.1387C49.7239 38.4753 49.6272 38.7939 49.4338 39.0947C49.2476 39.3883 48.9576 39.5996 48.5637 39.7285C48.9862 39.8359 49.2942 40.1439 49.4875 40.6523C49.6164 40.9818 49.6773 41.347 49.6702 41.748V42.1455ZM47.2746 39.3418C47.7688 39.3418 48.1662 39.2487 48.467 39.0625C48.7678 38.8691 48.9182 38.5827 48.9182 38.2031C48.9182 37.8522 48.8 37.5872 48.5637 37.4082C48.2844 37.2077 47.8404 37.1074 47.2317 37.1074H45.6848V39.3418H47.2746ZM55.2935 41.748C55.3937 41.748 55.4797 41.7874 55.5513 41.8662C55.6301 41.9378 55.6695 42.0273 55.6695 42.1348C55.6695 42.235 55.6301 42.321 55.5513 42.3926C55.4797 42.4642 55.3937 42.5 55.2935 42.5H51.7593C51.6519 42.5 51.5588 42.4606 51.48 42.3818C51.4012 42.3031 51.3618 42.21 51.3618 42.1025V36.7637C51.3618 36.6562 51.4012 36.5632 51.48 36.4844C51.5588 36.3984 51.6519 36.3555 51.7593 36.3555H55.2935C55.3937 36.3555 55.4797 36.3949 55.5513 36.4736C55.6301 36.5452 55.6695 36.6312 55.6695 36.7314C55.6695 36.8317 55.6301 36.9212 55.5513 37C55.4797 37.0716 55.3937 37.1074 55.2935 37.1074H52.1675V39.0518H54.9712C55.0715 39.0518 55.1574 39.0876 55.229 39.1592C55.3078 39.2308 55.3472 39.3203 55.3472 39.4277C55.3472 39.528 55.3114 39.6175 55.2398 39.6963C55.1682 39.7679 55.0786 39.8037 54.9712 39.8037H52.1675V41.748H55.2935ZM61.2176 36.3555C61.325 36.3555 61.4145 36.3949 61.4861 36.4736C61.5577 36.5452 61.5936 36.6312 61.5936 36.7314C61.5936 36.8317 61.5577 36.9212 61.4861 37C61.4145 37.0716 61.325 37.1074 61.2176 37.1074H59.4236V42.1455C59.4236 42.2529 59.3842 42.346 59.3055 42.4248C59.2339 42.5036 59.1408 42.543 59.0262 42.543C58.9188 42.543 58.8257 42.5036 58.7469 42.4248C58.6681 42.346 58.6287 42.2529 58.6287 42.1455V37.1074H56.8348C56.7345 37.1074 56.645 37.0716 56.5662 37C56.4946 36.9284 56.4588 36.8389 56.4588 36.7314C56.4588 36.6312 56.4946 36.5452 56.5662 36.4736C56.6378 36.3949 56.7273 36.3555 56.8348 36.3555H61.2176ZM67.797 41.9736C67.8256 42.0452 67.8399 42.1204 67.8399 42.1992C67.8399 42.2708 67.8041 42.346 67.7325 42.4248C67.668 42.5036 67.557 42.543 67.3995 42.543C67.2491 42.543 67.1381 42.4606 67.0665 42.2959L66.4971 40.9316H63.5001L62.9415 42.2959C62.8699 42.4606 62.7553 42.543 62.5977 42.543C62.4473 42.543 62.3363 42.5036 62.2647 42.4248C62.2003 42.346 62.168 42.2708 62.168 42.1992C62.168 42.1204 62.1824 42.0452 62.211 41.9736L64.4454 36.6777C64.5456 36.4342 64.7175 36.3125 64.961 36.3125H65.047C65.2833 36.3125 65.4552 36.4342 65.5626 36.6777L67.797 41.9736ZM66.1964 40.2012L65.004 37.333L63.8116 40.2012H66.1964ZM69.5209 36.3125C69.6283 36.3125 69.7214 36.3519 69.8002 36.4307C69.8861 36.5094 69.9291 36.6061 69.9291 36.7207V42.1455C69.9291 42.2529 69.8897 42.346 69.8109 42.4248C69.7321 42.5036 69.6354 42.543 69.5209 42.543C69.4134 42.543 69.3203 42.5036 69.2416 42.4248C69.1628 42.346 69.1234 42.2529 69.1234 42.1455V36.7207C69.1234 36.6133 69.1628 36.5202 69.2416 36.4414C69.3203 36.3555 69.4134 36.3125 69.5209 36.3125ZM75.5202 41.7051C75.6347 41.7051 75.7278 41.7445 75.7995 41.8232C75.8782 41.8949 75.9176 41.988 75.9176 42.1025C75.9176 42.21 75.8782 42.3031 75.7995 42.3818C75.7278 42.4606 75.6347 42.5 75.5202 42.5H72.3942C72.2366 42.5 72.1041 42.4463 71.9967 42.3389C71.8893 42.2314 71.8356 42.099 71.8356 41.9414V36.7207C71.8356 36.6133 71.875 36.5202 71.9538 36.4414C72.0325 36.3555 72.1256 36.3125 72.233 36.3125C72.3405 36.3125 72.4336 36.3519 72.5123 36.4307C72.5983 36.5094 72.6413 36.6061 72.6413 36.7207V41.7051H75.5202ZM82.2229 36.3555C83.0393 36.3555 83.6516 36.5667 84.0598 36.9893C84.3964 37.3258 84.5682 37.7663 84.5754 38.3105C84.5754 38.8477 84.4035 39.2881 84.0598 39.6318C83.6444 40.0544 83.0321 40.2656 82.2229 40.2656H80.6223V42.1455C80.6223 42.2529 80.5829 42.346 80.5041 42.4248C80.4253 42.5036 80.3286 42.543 80.2141 42.543C80.1066 42.543 80.0135 42.5036 79.9348 42.4248C79.856 42.346 79.8166 42.2529 79.8166 42.1455V36.7637C79.8166 36.6562 79.856 36.5632 79.9348 36.4844C80.0135 36.3984 80.1066 36.3555 80.2141 36.3555H82.2229ZM82.1477 39.5137C82.7492 39.5137 83.1861 39.3848 83.4582 39.127C83.673 38.9264 83.7769 38.6543 83.7697 38.3105C83.7697 37.7663 83.4976 37.4046 82.9533 37.2256C82.7385 37.154 82.4699 37.1146 82.1477 37.1074H80.6223V39.5137H82.1477ZM90.7143 42.1455C90.7143 42.2529 90.6749 42.346 90.5962 42.4248C90.5246 42.5036 90.4279 42.543 90.3061 42.543C90.1915 42.543 90.0949 42.5072 90.0161 42.4355C89.9445 42.3639 89.9087 42.2673 89.9087 42.1455V41.877C89.9087 41.4043 89.855 41.057 89.7475 40.835C89.6473 40.613 89.504 40.4375 89.3178 40.3086C89.1388 40.1725 88.881 40.1045 88.5444 40.1045H86.729V42.1455C86.729 42.2529 86.6896 42.346 86.6108 42.4248C86.532 42.5036 86.4354 42.543 86.3208 42.543C86.2134 42.543 86.1203 42.5036 86.0415 42.4248C85.9627 42.346 85.9233 42.2529 85.9233 42.1455V36.7637C85.9233 36.6562 85.9627 36.5632 86.0415 36.4844C86.1203 36.3984 86.2134 36.3555 86.3208 36.3555H88.3725C89.1746 36.3555 89.7833 36.5273 90.1987 36.8711C90.5854 37.1934 90.7752 37.6159 90.768 38.1387C90.768 38.4753 90.6714 38.7939 90.478 39.0947C90.2918 39.3883 90.0018 39.5996 89.6079 39.7285C90.0304 39.8359 90.3384 40.1439 90.5317 40.6523C90.6606 40.9818 90.7215 41.347 90.7143 41.748V42.1455ZM88.3188 39.3418C88.813 39.3418 89.2104 39.2487 89.5112 39.0625C89.812 38.8691 89.9624 38.5827 89.9624 38.2031C89.9624 37.8522 89.8442 37.5872 89.6079 37.4082C89.3286 37.2077 88.8846 37.1074 88.2759 37.1074H86.729V39.3418H88.3188ZM92.8035 36.3125C92.9109 36.3125 93.004 36.3519 93.0828 36.4307C93.1687 36.5094 93.2117 36.6061 93.2117 36.7207V42.1455C93.2117 42.2529 93.1723 42.346 93.0935 42.4248C93.0147 42.5036 92.9181 42.543 92.8035 42.543C92.6961 42.543 92.603 42.5036 92.5242 42.4248C92.4454 42.346 92.406 42.2529 92.406 42.1455V36.7207C92.406 36.6133 92.4454 36.5202 92.5242 36.4414C92.603 36.3555 92.6961 36.3125 92.8035 36.3125ZM97.3204 41.748L99.3936 36.5918C99.4652 36.4056 99.5762 36.3125 99.7266 36.3125C99.8842 36.3125 99.9952 36.3519 100.06 36.4307C100.131 36.5094 100.167 36.5918 100.167 36.6777C100.167 36.7637 100.156 36.8281 100.135 36.8711L97.9649 42.1348C97.836 42.4069 97.6569 42.543 97.4278 42.543H97.2237C96.9802 42.543 96.8011 42.4069 96.6866 42.1348L94.5059 36.8711C94.4916 36.8281 94.4844 36.7637 94.4844 36.6777C94.4844 36.5918 94.5166 36.5094 94.5811 36.4307C94.6527 36.3519 94.7422 36.3125 94.8496 36.3125C95.043 36.3125 95.1791 36.4056 95.2579 36.5918L97.3204 41.748ZM106.456 41.9736C106.485 42.0452 106.499 42.1204 106.499 42.1992C106.499 42.2708 106.464 42.346 106.392 42.4248C106.327 42.5036 106.216 42.543 106.059 42.543C105.909 42.543 105.798 42.4606 105.726 42.2959L105.157 40.9316H102.159L101.601 42.2959C101.529 42.4606 101.415 42.543 101.257 42.543C101.107 42.543 100.996 42.5036 100.924 42.4248C100.86 42.346 100.827 42.2708 100.827 42.1992C100.827 42.1204 100.842 42.0452 100.87 41.9736L103.105 36.6777C103.205 36.4342 103.377 36.3125 103.62 36.3125H103.706C103.943 36.3125 104.115 36.4342 104.222 36.6777L106.456 41.9736ZM104.856 40.2012L103.663 37.333L102.471 40.2012H104.856ZM111.811 36.3555C111.919 36.3555 112.008 36.3949 112.08 36.4736C112.151 36.5452 112.187 36.6312 112.187 36.7314C112.187 36.8317 112.151 36.9212 112.08 37C112.008 37.0716 111.919 37.1074 111.811 37.1074H110.017V42.1455C110.017 42.2529 109.978 42.346 109.899 42.4248C109.827 42.5036 109.734 42.543 109.62 42.543C109.512 42.543 109.419 42.5036 109.34 42.4248C109.262 42.346 109.222 42.2529 109.222 42.1455V37.1074H107.428C107.328 37.1074 107.239 37.0716 107.16 37C107.088 36.9284 107.052 36.8389 107.052 36.7314C107.052 36.6312 107.088 36.5452 107.16 36.4736C107.231 36.3949 107.321 36.3555 107.428 36.3555H111.811ZM117.306 41.748C117.406 41.748 117.492 41.7874 117.563 41.8662C117.642 41.9378 117.682 42.0273 117.682 42.1348C117.682 42.235 117.642 42.321 117.563 42.3926C117.492 42.4642 117.406 42.5 117.306 42.5H113.771C113.664 42.5 113.571 42.4606 113.492 42.3818C113.413 42.3031 113.374 42.21 113.374 42.1025V36.7637C113.374 36.6562 113.413 36.5632 113.492 36.4844C113.571 36.3984 113.664 36.3555 113.771 36.3555H117.306C117.406 36.3555 117.492 36.3949 117.563 36.4736C117.642 36.5452 117.682 36.6312 117.682 36.7314C117.682 36.8317 117.642 36.9212 117.563 37C117.492 37.0716 117.406 37.1074 117.306 37.1074H114.18V39.0518H116.983C117.084 39.0518 117.169 39.0876 117.241 39.1592C117.32 39.2308 117.359 39.3203 117.359 39.4277C117.359 39.528 117.323 39.6175 117.252 39.6963C117.18 39.7679 117.091 39.8037 116.983 39.8037H114.18V41.748H117.306ZM125.587 41.7051C125.702 41.7051 125.795 41.7445 125.867 41.8232C125.945 41.8949 125.985 41.988 125.985 42.1025C125.985 42.21 125.945 42.3031 125.867 42.3818C125.795 42.4606 125.702 42.5 125.587 42.5H122.461C122.304 42.5 122.171 42.4463 122.064 42.3389C121.956 42.2314 121.903 42.099 121.903 41.9414V36.7207C121.903 36.6133 121.942 36.5202 122.021 36.4414C122.1 36.3555 122.193 36.3125 122.3 36.3125C122.408 36.3125 122.501 36.3519 122.58 36.4307C122.665 36.5094 122.708 36.6061 122.708 36.7207V41.7051H125.587ZM131.211 36.3555C131.318 36.3555 131.408 36.3949 131.479 36.4736C131.551 36.5452 131.587 36.6312 131.587 36.7314C131.587 36.8317 131.551 36.9212 131.479 37C131.408 37.0716 131.318 37.1074 131.211 37.1074H129.417V42.1455C129.417 42.2529 129.377 42.346 129.299 42.4248C129.227 42.5036 129.134 42.543 129.019 42.543C128.912 42.543 128.819 42.5036 128.74 42.4248C128.661 42.346 128.622 42.2529 128.622 42.1455V37.1074H126.828C126.728 37.1074 126.638 37.0716 126.559 37C126.488 36.9284 126.452 36.8389 126.452 36.7314C126.452 36.6312 126.488 36.5452 126.559 36.4736C126.631 36.3949 126.72 36.3555 126.828 36.3555H131.211ZM134.943 36.3555C135.924 36.3555 136.705 36.6849 137.285 37.3438C137.543 37.6302 137.733 37.9561 137.854 38.3213C137.983 38.6865 138.048 39.0553 138.048 39.4277C138.048 39.8001 137.983 40.1689 137.854 40.5342C137.733 40.8994 137.543 41.2253 137.285 41.5117C136.705 42.1706 135.924 42.5 134.943 42.5H133.171C133.063 42.5 132.97 42.4606 132.892 42.3818C132.813 42.3031 132.773 42.21 132.773 42.1025V36.7637C132.773 36.6562 132.813 36.5632 132.892 36.4844C132.97 36.3984 133.063 36.3555 133.171 36.3555H134.943ZM134.847 41.748C135.577 41.748 136.164 41.5332 136.608 41.1035C137.045 40.6738 137.264 40.1152 137.264 39.4277C137.264 38.7402 137.045 38.1816 136.608 37.752C136.164 37.3223 135.577 37.1074 134.847 37.1074H133.579V41.748H134.847Z" fill="#FFFFFF"/>
+        </svg>
+      </div>
+      <div class="hero-tag-pill">60 sec</div>
+    </div>
+    <h1>
+      <strong>How was your visit?</strong>
+      <span>Tell us in your own words.</span>
+    </h1>
+    <p class="hero-sub">Two minutes now helps us serve <em>every customer better</em> next time.</p>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Your details</div>
+    <div class="group-card">
+      <div class="field-row">
+        <label>Name</label>
+        <input type="text" id="custName" placeholder="Optional">
+      </div>
+      <div class="field-row">
+        <label>Mobile</label>
+        <input type="tel" id="custMobile" placeholder="Optional" maxlength="15">
+      </div>
+    </div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Visit details</div>
+    <div class="group-card">
+      <div class="field-row">
+        <label>Service</label>
+        <select id="serviceSelect" required>
+          <option value="" disabled selected>Choose one</option>
+          <option>Car Accessories</option>
+          <option>Wheel Alignment</option>
+          <option>Car Washing</option>
+          <option>Car Detailing</option>
+          <option>Cooling Film</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Ratings</div>
+    <div class="group-card">
+      <div class="field-row">
+        <label>Overall</label>
+        <div class="stars" id="overallStars" data-value="0">
+          <span class="star" data-n="1">&#9733;</span>
+          <span class="star" data-n="2">&#9733;</span>
+          <span class="star" data-n="3">&#9733;</span>
+          <span class="star" data-n="4">&#9733;</span>
+          <span class="star" data-n="5">&#9733;</span>
+        </div>
+      </div>
+      <div class="field-row">
+        <label>Staff</label>
+        <div class="stars" id="staffStars" data-value="0">
+          <span class="star" data-n="1">&#9733;</span>
+          <span class="star" data-n="2">&#9733;</span>
+          <span class="star" data-n="3">&#9733;</span>
+          <span class="star" data-n="4">&#9733;</span>
+          <span class="star" data-n="5">&#9733;</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="group">
+    <div class="check-item">
+      <div class="check-item-head">
+        <div class="check-item-label">Recommend AGC to friends and family?</div>
+        <div class="toggle-pair" id="recommendToggle">
+          <button type="button" class="tog-btn yes" data-value="Yes">Yes</button>
+          <button type="button" class="tog-btn no" data-value="No">No</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="suggest-box">
+      <div class="suggest-box-head">
+        <div class="suggest-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#e8b84b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <div class="suggest-box-label">Suggestions or comments</div>
+      </div>
+      <textarea id="comments" placeholder="Optional" maxlength="500"></textarea>
+    </div>
+
+    <div class="error-msg" id="errorMsg"></div>
+
+    <div class="submit-wrap">
+      <button class="submit-btn" id="submitBtn" onclick="submitForm()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        Submit feedback
+      </button>
+    </div>
+  </div>
+
+  <div class="footer-credit">agc car accessories</div>
+</div>
+
+<script>
+  // Replace with your deployed Apps Script Web App URL (Deploy > Manage deployments)
+  const SCRIPT_URL = 'PASTE_YOUR_WEB_APP_URL_HERE';
+
+  let recommendValue = '';
+
+  function wireStars(id) {
+    const el = document.getElementById(id);
+    const stars = el.querySelectorAll('.star');
+    function paint(n) { stars.forEach(s => s.classList.toggle('on', parseInt(s.dataset.n,10) <= n)); }
+    stars.forEach(s => {
+      s.addEventListener('click', () => {
+        const n = parseInt(s.dataset.n,10);
+        el.dataset.value = n;
+        paint(n);
+      });
+    });
+  }
+  wireStars('overallStars');
+  wireStars('staffStars');
+
+  document.getElementById('recommendToggle').querySelectorAll('.tog-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#recommendToggle .tog-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      recommendValue = b.dataset.value;
+    });
+  });
+
+  function showErr(msg) {
+    const el = document.getElementById('errorMsg');
+    el.textContent = msg;
+    el.classList.add('show');
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  async function submitForm() {
+    const service = document.getElementById('serviceSelect').value;
+    const overall = document.getElementById('overallStars').dataset.value;
+    const staff = document.getElementById('staffStars').dataset.value;
+    const errEl = document.getElementById('errorMsg');
+    errEl.classList.remove('show');
+
+    if (!service) { showErr('Please select which service you visited us for.'); return; }
+    if (!overall || overall === '0') { showErr('Please rate your overall experience.'); return; }
+    if (!staff || staff === '0') { showErr('Please rate our staff service.'); return; }
+    if (!recommendValue) { showErr('Please let us know if you would recommend us.'); return; }
+
+    const payload = {
+      name: document.getElementById('custName').value.trim(),
+      mobile: document.getElementById('custMobile').value.trim(),
+      service,
+      overall,
+      staff,
+      recommend: recommendValue,
+      comments: document.getElementById('comments').value.trim()
+    };
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<div class="btn-spinner"></div> Submitting…';
+    document.getElementById('loadingOverlay').classList.add('show');
+
+    try {
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify(payload)
+      });
+      document.getElementById('loadingOverlay').classList.remove('show');
+      document.getElementById('formPage').style.display = 'none';
+      document.getElementById('successScreen').classList.add('show');
+      window.scrollTo(0, 0);
+    } catch (e) {
+      document.getElementById('loadingOverlay').classList.remove('show');
+      btn.disabled = false;
+      btn.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Submit feedback';
+      showErr('Network error. Check your connection and try again.');
+    }
+  }
+
+  function resetForm() {
+    document.getElementById('custName').value = '';
+    document.getElementById('custMobile').value = '';
+    document.getElementById('serviceSelect').value = '';
+    document.getElementById('comments').value = '';
+    document.getElementById('errorMsg').classList.remove('show');
+    recommendValue = '';
+    document.querySelectorAll('#recommendToggle .tog-btn').forEach(x => x.classList.remove('active'));
+    ['overallStars','staffStars'].forEach(id => {
+      const el = document.getElementById(id);
+      el.dataset.value = '0';
+      el.querySelectorAll('.star').forEach(s => s.classList.remove('on'));
+    });
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = false;
+    btn.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Submit feedback';
+    document.getElementById('successScreen').classList.remove('show');
+    document.getElementById('formPage').style.display = 'block';
+    window.scrollTo(0, 0);
+  }
+</script>
+</body>
+</html>
