@@ -208,7 +208,7 @@
     Your feedback has been recorded.<br>
     <em>It genuinely helps us improve</em> every visit.
   </div>
-  <button class="another-btn" onclick="resetForm()">Submit another response</button>
+  <button class="another-btn" id="anotherBtn" type="button">Submit another response</button>
 </div>
 
 <div class="page" id="formPage">
@@ -311,7 +311,7 @@
     <div class="error-msg" id="errorMsg"></div>
 
     <div class="submit-wrap">
-      <button class="submit-btn" id="submitBtn" onclick="submitForm()">
+      <button class="submit-btn" id="submitBtn" type="button">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
         Submit feedback
       </button>
@@ -327,6 +327,16 @@
 <script>
   // Replace with your deployed Apps Script Web App URL (Deploy > Manage deployments)
   const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxETffJtaGSuv2vxuMFHbT6YEQcNTYd_3kcL6lguEh6bfXCUAoups2Yzre5sc47v_o/exec';
+
+  // Surface any unexpected JS error instead of failing silently on tap
+  window.addEventListener('error', function (e) {
+    const el = document.getElementById('errorMsg');
+    if (el) {
+      el.textContent = 'Something went wrong loading the form. Please refresh and try again.';
+      el.classList.add('show');
+    }
+    console.error('Uncaught error:', e.message, e.filename, e.lineno);
+  });
 
   let recommendValue = '';
   let selectedServices = [];
@@ -446,6 +456,16 @@
     document.getElementById('formPage').style.display = 'block';
     window.scrollTo(0, 0);
   }
+  document.getElementById('submitBtn').addEventListener('click', function () {
+    try {
+      submitForm();
+    } catch (err) {
+      console.error('submitForm failed:', err);
+      showErr('Something went wrong. Please refresh the page and try again.');
+    }
+  });
+
+  document.getElementById('anotherBtn').addEventListener('click', resetForm);
 </script>
 </body>
 </html>
