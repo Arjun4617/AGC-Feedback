@@ -11,6 +11,10 @@
   .wrap { overflow-x: auto; margin-top: 16px; }
   table { border-collapse: collapse; font-size: 14px; width: 100%; }
   th, td { border-bottom: 1px solid #ddd; padding: 8px; text-align: left; vertical-align: top; }
+  select { padding: 9px; border-radius: 10px; margin-top: 8px; }
+  .cards { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+  .card { border: 1px solid #ddd; border-radius: 14px; padding: 12px 16px; min-width: 130px; }
+  .card b { display: block; font-size: 24px; color: #C9202D; }
 </style>
 </head>
 <body>
@@ -18,7 +22,13 @@
 <button id="login">Sign in with Google</button>
 <button id="csv" hidden>Download CSV</button>
 <button id="logout" hidden>Sign out</button>
+<div><select id="period" hidden>
+  <option value="0">All loaded</option><option value="1">Today</option>
+  <option value="7">Last 7 days</option><option value="30">Last 30 days</option>
+</select></div>
 <p id="status"></p>
+<div class="cards" id="cards"></div>
+<div class="cards" id="services"></div>
 <div class="wrap"><table id="table"></table></div>
 
 <script type="module">
@@ -31,7 +41,7 @@
   const auth = getAuth(app);
   const $ = id => document.getElementById(id);
   const head = ['Date','Name','Mobile','Services','Overall','Staff','Recommend','Comments'];
-  let rows = [];
+  let rows = [], all = [];
 
   function addRow(cells, tag) {
     const tr = $('table').insertRow();
@@ -42,6 +52,43 @@
     });
   }
 
+  function card(box, label, value) {
+    const div = document.createElement('div');
+    div.className = 'card';
+    const b = document.createElement('b');
+    b.textContent = value;
+    div.append(b, label);
+    $(box).appendChild(div);
+  }
+
+  function render() {
+    const days = Number($('period').value);
+    const from = new Date();
+    from.setHours(0, 0, 0, 0);
+    from.setDate(from.getDate() - days + 1);
+    const list = days ? all.filter(d => d.createdAt.toDate() >= from) : all;
+    const n = list.length;
+    const avg = key => n ? (list.reduce((t, d) => t + d[key], 0) / n).toFixed(1) : '-';
+
+    $('cards').textContent = $('services').textContent = $('table').textContent = '';
+    card('cards', 'Responses', n);
+    card('cards', 'Overall rating (of 5)', avg('overall'));
+    card('cards', 'Staff rating (of 5)', avg('staff'));
+    card('cards', 'Would recommend', n ? Math.round(100 * list.filter(d => d.recommend === 'Yes').length / n) + '%' : '-');
+    card('cards', 'Need follow-up', list.filter(d => d.overall <= 2 || d.staff <= 2 || d.recommend === 'No').length);
+
+    const counts = {};
+    list.forEach(d => d.services.forEach(x => counts[x] = (counts[x] || 0) + 1));
+    Object.entries(counts).sort((x, y) => y[1] - x[1]).forEach(([name, c]) => card('services', name, c));
+
+    rows = list.map(d => [d.createdAt.toDate().toLocaleString('en-IN'), d.name, d.mobile, d.services.join(', '),
+                          d.overall, d.staff, d.recommend, d.comments]);
+    addRow(head, 'th');
+    rows.forEach(r => addRow(r, 'td'));
+    $('csv').hidden = !n;
+  }
+  $('period').onchange = render;
+
   $('login').onclick = () => signInWithPopup(auth, new GoogleAuthProvider())
     .catch(e => $('status').textContent = e.message);
   $('logout').onclick = () => signOut(auth);
@@ -50,21 +97,18 @@
     $('login').hidden = !!user;
     $('logout').hidden = !user;
     $('csv').hidden = true;
-    $('table').textContent = '';
+    $('table').textContent = $('cards').textContent = $('services').textContent = '';
+    $('period').hidden = true;
     $('status').textContent = user ? 'Loading…' : '';
     rows = [];
+    all = [];
     if (!user) return;
     try {
       const snap = await getDocs(query(collection(db, 'feedback'), orderBy('createdAt', 'desc'), limit(500)));
-      rows = snap.docs.map(doc => {
-        const d = doc.data();
-        return [d.createdAt.toDate().toLocaleString('en-IN'), d.name, d.mobile, d.services.join(', '),
-                d.overall, d.staff, d.recommend, d.comments];
-      });
-      addRow(head, 'th');
-      rows.forEach(r => addRow(r, 'td'));
-      $('status').textContent = rows.length + ' responses (latest 500 at most)';
-      $('csv').hidden = !rows.length;
+      all = snap.docs.map(doc => doc.data());
+      $('status').textContent = all.length === 500 ? 'Showing the latest 500 responses only' : '';
+      $('period').hidden = false;
+      render();
     } catch (e) {
       $('status').textContent = 'Could not load: ' + e.message;
     }
