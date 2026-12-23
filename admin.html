@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Feedback Admin — AGC</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; margin: 20px; color: #1D1D1F; }
+  button { background: #C9202D; color: #fff; border: 0; border-radius: 10px; padding: 10px 18px; font-weight: 700; margin-right: 8px; cursor: pointer; }
+  .wrap { overflow-x: auto; margin-top: 16px; }
+  table { border-collapse: collapse; font-size: 14px; width: 100%; }
+  th, td { border-bottom: 1px solid #ddd; padding: 8px; text-align: left; vertical-align: top; }
+</style>
+</head>
+<body>
+<h2>Customer feedback</h2>
+<button id="login">Sign in with Google</button>
+<button id="csv" hidden>Download CSV</button>
+<button id="logout" hidden>Sign out</button>
+<p id="status"></p>
+<div class="wrap"><table id="table"></table></div>
+
+<script type="module">
+  import { app, db } from './firebase.js';
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+    from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js';
+  import { collection, query, orderBy, limit, getDocs }
+    from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore-lite.js';
+
+  const auth = getAuth(app);
+  const $ = id => document.getElementById(id);
+  const head = ['Date','Name','Mobile','Services','Overall','Staff','Recommend','Comments'];
+  let rows = [];
+
+  function addRow(cells, tag) {
+    const tr = $('table').insertRow();
+    cells.forEach(c => {
+      const cell = document.createElement(tag);
+      cell.textContent = c;   // textContent keeps customer input from running as code
+      tr.appendChild(cell);
+    });
+  }
+
+  $('login').onclick = () => signInWithPopup(auth, new GoogleAuthProvider())
+    .catch(e => $('status').textContent = e.message);
+  $('logout').onclick = () => signOut(auth);
+
+  onAuthStateChanged(auth, async user => {
+    $('login').hidden = !!user;
+    $('logout').hidden = !user;
+    $('csv').hidden = true;
+    $('table').textContent = '';
+    $('status').textContent = user ? 'Loading…' : '';
+    rows = [];
+    if (!user) return;
+    try {
+      const snap = await getDocs(query(collection(db, 'feedback'), orderBy('createdAt', 'desc'), limit(500)));
+      rows = snap.docs.map(doc => {
+        const d = doc.data();
+        return [d.createdAt.toDate().toLocaleString('en-IN'), d.name, d.mobile, d.services.join(', '),
+                d.overall, d.staff, d.recommend, d.comments];
+      });
+      addRow(head, 'th');
+      rows.forEach(r => addRow(r, 'td'));
+      $('status').textContent = rows.length + ' responses (latest 500 at most)';
+      $('csv').hidden = !rows.length;
+    } catch (e) {
+      $('status').textContent = 'Could not load: ' + e.message;
+    }
+  });
+
+  $('csv').onclick = () => {
+    // The leading apostrophe stops spreadsheet apps treating customer text as a formula
+    const clean = v => '"' + String(v).replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""') + '"';
+    const text = '\uFEFF' + [head, ...rows].map(r => r.map(clean).join(',')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
+    a.download = 'agc-feedback.csv';
+    a.click();
+  };
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /feedback/{id} {
+      // Anyone can submit a valid response
+      allow create: if valid(request.resource.data);
+
+      // Only you can read. CHANGE THIS EMAIL.
+      allow read: if request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'you@example.com';
+
+      allow update, delete: if false;
+    }
+
+    function valid(d) {
+      return d.keys().hasOnly(['name','mobile','services','overall','staff','recommend','comments','createdAt'])
+        && d.keys().hasAll(['name','mobile','services','overall','staff','recommend','comments','createdAt'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 100
+        && d.mobile is string && d.mobile.matches('^[0-9]{10}$')
+        && d.services is list && d.services.size() > 0 && d.services.size() <= 5
+        && d.services.hasOnly(['Car Accessories','Wheel Alignment','Car Washing','Car Detailing','Cooling Film'])
+        && d.overall is int && d.overall >= 1 && d.overall <= 5
+        && d.staff is int && d.staff >= 1 && d.staff <= 5
+        && d.recommend in ['Yes','No']
+        && d.comments is string && d.comments.size() <= 500
+        && d.createdAt == request.time;
+    }
+  }
+}
