@@ -14,6 +14,11 @@
   select { padding: 9px; border-radius: 10px; margin-top: 8px; }
   .cards { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
   .card { border: 1px solid #ddd; border-radius: 14px; padding: 12px 16px; min-width: 130px; }
+  input[type=search] { padding: 9px; border: 1px solid #ccc; border-radius: 10px; margin: 8px 8px 0 0; min-width: 220px; }
+  #chart { display: flex; align-items: flex-end; gap: 4px; overflow-x: auto; margin: 16px 0; }
+  #chart div { flex: 0 0 34px; text-align: center; font-size: 11px; }
+  #chart i { display: block; background: #C9202D; border-radius: 4px 4px 0 0; margin: 2px 6px; }
+  tr.low { background: #FDECEE; }
   .card b { display: block; font-size: 24px; color: #C9202D; }
 </style>
 </head>
@@ -22,13 +27,17 @@
 <button id="login">Sign in with Google</button>
 <button id="csv" hidden>Download CSV</button>
 <button id="logout" hidden>Sign out</button>
-<div><select id="period" hidden>
+<div id="filters" hidden>
+<input id="search" type="search" placeholder="Search name, mobile, comment">
+<label><input id="follow" type="checkbox"> Follow-up only</label>
+<select id="period">
   <option value="0">All loaded</option><option value="1">Today</option>
   <option value="7">Last 7 days</option><option value="30">Last 30 days</option>
 </select></div>
 <p id="status"></p>
 <div class="cards" id="cards"></div>
 <div class="cards" id="services"></div>
+<div id="chart"></div>
 <div class="wrap"><table id="table"></table></div>
 
 <script type="module">
@@ -61,12 +70,37 @@
     $(box).appendChild(div);
   }
 
+  const low = d => d.overall <= 2 || d.staff <= 2 || d.recommend === 'No';
+
+  // Responses per day, for the 14 most recent days that have any
+  function chart(list) {
+    const days = {};
+    list.forEach(d => {
+      const k = d.createdAt.toDate().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+      days[k] = (days[k] || 0) + 1;
+    });
+    const recent = Object.entries(days).slice(0, 14).reverse();
+    const max = Math.max(...recent.map(x => x[1]));
+    $('chart').textContent = '';
+    recent.forEach(([day, c]) => {
+      const col = document.createElement('div');
+      const bar = document.createElement('i');
+      bar.style.height = (80 * c / max) + 'px';
+      col.append(String(c), bar, day);
+      $('chart').appendChild(col);
+    });
+  }
+
   function render() {
     const days = Number($('period').value);
     const from = new Date();
     from.setHours(0, 0, 0, 0);
     from.setDate(from.getDate() - days + 1);
-    const list = days ? all.filter(d => d.createdAt.toDate() >= from) : all;
+    const text = $('search').value.trim().toLowerCase();
+    const list = all.filter(d =>
+      (!days || d.createdAt.toDate() >= from) &&
+      (!$('follow').checked || low(d)) &&
+      `${d.name} ${d.mobile} ${d.comments}`.toLowerCase().includes(text));
     const n = list.length;
     const avg = key => n ? (list.reduce((t, d) => t + d[key], 0) / n).toFixed(1) : '-';
 
@@ -75,19 +109,32 @@
     card('cards', 'Overall rating (of 5)', avg('overall'));
     card('cards', 'Staff rating (of 5)', avg('staff'));
     card('cards', 'Would recommend', n ? Math.round(100 * list.filter(d => d.recommend === 'Yes').length / n) + '%' : '-');
-    card('cards', 'Need follow-up', list.filter(d => d.overall <= 2 || d.staff <= 2 || d.recommend === 'No').length);
+    card('cards', 'Need follow-up', list.filter(low).length);
 
     const counts = {};
     list.forEach(d => d.services.forEach(x => counts[x] = (counts[x] || 0) + 1));
     Object.entries(counts).sort((x, y) => y[1] - x[1]).forEach(([name, c]) => card('services', name, c));
 
+    chart(list);
+
     rows = list.map(d => [d.createdAt.toDate().toLocaleString('en-IN'), d.name, d.mobile, d.services.join(', '),
                           d.overall, d.staff, d.recommend, d.comments]);
     addRow(head, 'th');
-    rows.forEach(r => addRow(r, 'td'));
+    rows.forEach((r, i) => {
+      addRow(r, 'td');
+      const tr = $('table').rows[i + 1];
+      if (low(list[i])) tr.className = 'low';
+      const phone = String(list[i].mobile || '');
+      if (/^\+?[\d ]+$/.test(phone)) {
+        const a = document.createElement('a');
+        a.href = 'tel:' + phone.replace(/ /g, '');
+        a.textContent = phone;
+        tr.cells[2].replaceChildren(a);
+      }
+    });
     $('csv').hidden = !n;
   }
-  $('period').onchange = render;
+  $('period').onchange = $('follow').onchange = $('search').oninput = render;
 
   $('login').onclick = () => signInWithPopup(auth, new GoogleAuthProvider())
     .catch(e => $('status').textContent = e.message);
@@ -97,8 +144,10 @@
     $('login').hidden = !!user;
     $('logout').hidden = !user;
     $('csv').hidden = true;
-    $('table').textContent = $('cards').textContent = $('services').textContent = '';
-    $('period').hidden = true;
+    $('table').textContent = $('cards').textContent = $('services').textContent = $('chart').textContent = '';
+    $('filters').hidden = true;
+    $('search').value = '';
+    $('follow').checked = false;
     $('status').textContent = user ? 'Loading…' : '';
     rows = [];
     all = [];
@@ -107,7 +156,7 @@
       const snap = await getDocs(query(collection(db, 'feedback'), orderBy('createdAt', 'desc'), limit(500)));
       all = snap.docs.map(doc => doc.data());
       $('status').textContent = all.length === 500 ? 'Showing the latest 500 responses only' : '';
-      $('period').hidden = false;
+      $('filters').hidden = false;
       render();
     } catch (e) {
       $('status').textContent = 'Could not load: ' + e.message;
